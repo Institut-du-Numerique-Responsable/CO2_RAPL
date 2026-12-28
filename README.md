@@ -61,15 +61,15 @@ sudo udevadm trigger
 ## 🚀 Installation du script
 
 ```bash
-git clone https://github.com/votre-username/cpu-co2-monitor.git
-cd cpu-co2-monitor
-chmod +x monitor.sh
+git clone https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL.git
+cd CO2_RAPL
+chmod +x co2_rapl.sh
 ```
 
 ## 💻 Utilisation
 
 ```bash
-./monitor.sh
+./co2_rapl.sh
 ```
 
 Le script affichera en temps réel :
@@ -132,7 +132,7 @@ lscpu | grep "Model name"
 
 ## 📝 Licence
 
-MIT License
+[CC0 1.0](LICENSE)
 
 ## 🤝 Contribution
 
