@@ -1,0 +1,11 @@
+# CO2_RAPL
+
+> Script Bash libre (CC0 1.0) de l'Institut du Numérique Responsable (INR). Il lit les compteurs d'énergie RAPL des processeurs Intel et AMD sous Linux et affiche leur puissance (W) et leurs émissions estimées (µg CO2e/s). / Free Bash script that reads the RAPL energy counters of Intel and AMD CPUs on Linux and shows their power and estimated CO2e emissions.
+
+Périmètre : les processeurs seulement. Mémoire, disques, carte graphique, réseau, ventilateurs, pertes de l'alimentation et fabrication du matériel ne sont pas comptés. L'outil sert à comparer des usages sur une même machine ; il n'établit pas le bilan carbone d'un serveur.
+
+- [Présentation en français](https://institut-du-numerique-responsable.github.io/CO2_RAPL/) : méthode, limites, questions fréquentes
+- [English page](https://institut-du-numerique-responsable.github.io/CO2_RAPL/en/): method, limitations, FAQ
+- [Documentation](https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL/blob/main/README.md) : installation, configuration, sources
+- [Documentation in English](https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL/blob/main/README.en.md)
+- [Script](https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL/blob/main/co2_rapl.sh)
