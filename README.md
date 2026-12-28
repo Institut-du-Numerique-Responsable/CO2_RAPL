@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+🇬🇧 [English version](README.en.md)
+
 # CO2_RAPL
 Script utilisant RAPL pour estimer l'empreinte carbone d'un serveur Linux
 # 🌍 Moniteur de Consommation CPU et Émissions CO2
