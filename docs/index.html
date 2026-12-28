@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesurer la puissance et le CO2 d&#x27;un CPU Linux avec RAPL</title>
+<meta name="description" content="CO2_RAPL est un script Bash libre qui affiche la puissance du processeur et ses émissions de CO2e, sans wattmètre. Méthode, limites et sources.">
+<link rel="canonical" href="https://institut-du-numerique-responsable.github.io/CO2_RAPL/">
+<link rel="alternate" hreflang="fr" href="https://institut-du-numerique-responsable.github.io/CO2_RAPL/">
+<link rel="alternate" hreflang="en" href="https://institut-du-numerique-responsable.github.io/CO2_RAPL/en/">
+<link rel="alternate" hreflang="x-default" href="https://institut-du-numerique-responsable.github.io/CO2_RAPL/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mesurer la puissance et le CO2 d&#x27;un CPU Linux avec RAPL">
+<meta property="og:description" content="CO2_RAPL est un script Bash libre qui affiche la puissance du processeur et ses émissions de CO2e, sans wattmètre. Méthode, limites et sources.">
+<meta property="og:url" content="https://institut-du-numerique-responsable.github.io/CO2_RAPL/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://institut-du-numerique-responsable.github.io/CO2_RAPL/assets/og-fr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plan d&#x27;un serveur : les processeurs sont comptés, le reste ne l&#x27;est pas">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://institut-du-numerique-responsable.github.io/CO2_RAPL/#code",
+   "name": "CO2_RAPL",
+   "description": "CO2_RAPL est un script Bash libre qui affiche la puissance du processeur et ses émissions de CO2e, sans wattmètre. Méthode, limites et sources.",
+   "url": "https://institut-du-numerique-responsable.github.io/CO2_RAPL/",
+   "codeRepository": "https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL",
+   "programmingLanguage": "Bash",
+   "runtimePlatform": "Linux",
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Organization",
+    "name": "Institut du Numérique Responsable",
+    "alternateName": "INR",
+    "url": "https://institutnr.org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://institut-du-numerique-responsable.github.io/CO2_RAPL/#faq",
+   "inLanguage": "fr",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Comment mesurer la consommation d'un processeur sous Linux ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Lisez le compteur energy_uj de /sys/class/powercap/intel-rapl:0/ à deux instants, puis divisez l'écart par la durée. CO2_RAPL le fait chaque seconde, pour tous les processeurs de la machine."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "RAPL mesure-t-il la consommation de tout le serveur ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non. CO2_RAPL lit les processeurs seulement. La mémoire, les disques, la carte graphique, les ventilateurs et les pertes de l'alimentation n'y figurent pas."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "RAPL fonctionne-t-il avec un processeur AMD ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, avec les processeurs AMD Zen que votre noyau Linux prend en charge. Le dossier s'appelle intel-rapl dans ce cas aussi."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Pourquoi faut-il les droits root ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "L'attaque PLATYPUS a montré en 2020 que ces compteurs pouvaient révéler des clés de chiffrement. Depuis Linux 5.10, seul root peut les lire, et Intel recommande de conserver cette restriction."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "RAPL marche-t-il dans une machine virtuelle ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Souvent non : beaucoup de machines virtuelles et d'offres cloud n'exposent pas ces compteurs. Lancez le script sur la machine physique."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Comment convertir des watts en CO2 ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Multipliez la puissance en kilowatts par la durée en heures, puis par le facteur d'émission. Un processeur à 100 W pendant une heure consomme 0,1 kWh, soit 4,1 g de CO2e avec le facteur français de 41 g/kWh."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header>
+<a href="https://institutnr.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/inr-logo-horizontal-blanc.svg"><img src="assets/inr-logo-horizontal-couleur.svg" alt="Institut du Numérique Responsable" width="418" height="129"></picture></a>
+<a href="en/" lang="en" hreflang="en">English</a>
+</header>
+<main id="contenu">
+<h1>Mesurer la consommation et le CO2 de votre processeur Linux</h1>
+<p class="accroche">CO2_RAPL est un script Bash libre. Il lit les compteurs d'énergie du processeur et affiche chaque seconde sa puissance et ses émissions, sans wattmètre.</p>
+<pre tabindex="0"><code>git clone https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL.git
+cd CO2_RAPL
+sudo ./co2_rapl.sh</code></pre>
+<p><a href="https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL#readme">Code et documentation sur GitHub</a></p>
+<figure>
+<ul class="serveur">
+  <li class="compte">Processeur 1 <span>compté</span></li>
+  <li class="compte">Processeur 2 <span>compté</span></li>
+  <li>Mémoire vive <span>non comptée</span></li>
+  <li>Disques <span>non comptés</span></li>
+  <li>Carte graphique <span>non comptée</span></li>
+  <li>Réseau <span>non compté</span></li>
+  <li>Ventilateurs <span>non comptés</span></li>
+  <li>Alimentation <span>pertes non comptées</span></li>
+</ul>
+<figcaption>Ce que le script voit dans un serveur : les processeurs, et rien d'autre. Le total mesuré à la prise est plus élevé.</figcaption>
+</figure>
+<p>Le script affiche une ligne par seconde :</p>
+<pre tabindex="0"><code>⚡ Consommation CPU : 15.2340 W | 🌍 CO2e estimé : 173.4983 µg/s</code></pre>
+<h2>RAPL, les compteurs d'énergie du processeur</h2>
+<p>RAPL (<i lang="en">Running Average Power Limit</i>) est une interface qu'Intel a introduite en 2011 et dont AMD propose un équivalent depuis 2017. Le processeur y tient le compte de l'énergie qu'il consomme. Linux expose ce compte dans <a href="https://www.kernel.org/doc/html/latest/power/powercap/powercap.html">powercap</a>, sous forme de fichiers.</p>
+<p>Le script lit le compteur deux fois, divise l'écart par le temps écoulé, puis multiplie la puissance obtenue par le facteur d'émission de l'électricité.</p>
+<h2>Une approche pertinente pour comparer</h2>
+<ul>
+<li>RAPL est plus précis que les modèles statistiques d'estimation, selon <a href="https://arxiv.org/abs/2401.15985">Raffin et Trystram (2024)</a>.</li>
+<li>Ses valeurs suivent celles d'un wattmètre : la corrélation atteint environ 0,95 dans l'étude de <a href="https://perso.ens-lyon.fr/laurent.lefevre/pdf/CCGRID2023_Ostapenco_Jay_Lefevre.pdf">Jay et al. (2023)</a>.</li>
+<li>La lecture des compteurs a un effet négligeable sur les performances, d'après <a href="https://helda.helsinki.fi/server/api/core/bitstreams/bdc6c9a5-74d4-494b-ae83-860625a665ce/content">Khan et al. (2018)</a>.</li>
+</ul>
+<p>Servez-vous-en pour comparer deux versions d'un programme sur la même machine, ou un serveur avant et après un réglage.</p>
+<h2>Une approche limitée pour un bilan</h2>
+<ul>
+<li><strong>Le processeur seul.</strong> L'écart avec la prise est important et variable : aucun coefficient fixe ne le corrige.</li>
+<li><strong>L'usage seul.</strong> La fabrication du matériel, l'eau et les ressources épuisées manquent au résultat.</li>
+<li><strong>Une moyenne annuelle.</strong> L'intensité carbone de l'électricité change d'une heure à l'autre.</li>
+<li><strong>La machine entière.</strong> Tous les programmes en cours entrent dans le chiffre.</li>
+</ul>
+<p>Pour connaître la consommation d'un serveur, mesurez-la à la prise. La <a href="https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL#limites">documentation détaille chaque limite</a>.</p>
+<h2>Facteurs d'émission de l'électricité</h2>
+<table><thead><tr><th scope="col">Pays</th><th scope="col">g CO2e par kWh, 2025</th></tr></thead><tbody>
+<tr><td>Norvège</td><td>28</td></tr><tr><td>France (valeur par défaut)</td><td>41</td></tr><tr><td>Allemagne</td><td>330</td></tr><tr><td>États-Unis</td><td>384</td></tr><tr><td>Chine</td><td>525</td></tr></tbody></table>
+<p>Source : <a href="https://ourworldindata.org/grapher/carbon-intensity-electricity">Ember (2026), via Our World in Data</a>, sur le cycle de vie de la production.</p>
+<h2 id="faq">Questions fréquentes</h2>
+<h3>Comment mesurer la consommation d'un processeur sous Linux ?</h3>
+<p>Lisez le compteur <code>energy_uj</code> de <code>/sys/class/powercap/intel-rapl:0/</code> à deux instants, puis divisez l'écart par la durée. CO2_RAPL le fait chaque seconde, pour tous les processeurs de la machine.</p>
+<h3>RAPL mesure-t-il la consommation de tout le serveur ?</h3>
+<p>Non. CO2_RAPL lit les processeurs seulement. La mémoire, les disques, la carte graphique, les ventilateurs et les pertes de l'alimentation n'y figurent pas.</p>
+<h3>RAPL fonctionne-t-il avec un processeur AMD ?</h3>
+<p>Oui, avec les processeurs AMD Zen que votre noyau Linux prend en charge. Le dossier s'appelle <code>intel-rapl</code> dans ce cas aussi.</p>
+<h3>Pourquoi faut-il les droits root ?</h3>
+<p>L'attaque <a href="https://platypusattack.com/">PLATYPUS</a> a montré en 2020 que ces compteurs pouvaient révéler des clés de chiffrement. Depuis Linux 5.10, seul root peut les lire, et <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/advisory-guidance/running-average-power-limit-energy-reporting.html">Intel recommande</a> de conserver cette restriction.</p>
+<h3>RAPL marche-t-il dans une machine virtuelle ?</h3>
+<p>Souvent non : beaucoup de machines virtuelles et d'offres cloud n'exposent pas ces compteurs. Lancez le script sur la machine physique.</p>
+<h3>Comment convertir des watts en CO2 ?</h3>
+<p>Multipliez la puissance en kilowatts par la durée en heures, puis par le facteur d'émission. Un processeur à 100 W pendant une heure consomme 0,1 kWh, soit 4,1 g de CO2e avec le facteur français de 41 g/kWh.</p>
+</main>
+<footer><p>Un outil de l'<a href="https://institutnr.org">Institut du Numérique Responsable</a>, sous licence CC0 1.0. <a href="https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL/issues">Signaler un problème</a>.</p></footer>
+</body>
+</html>

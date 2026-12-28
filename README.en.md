@@ -11,6 +11,8 @@
 
 This Bash script continuously displays the electrical power drawn by the CPU of a Linux machine and the associated CO2 equivalent (CO2e) emissions. It reads the RAPL energy counters built into the CPU: no wattmeter, no agent to install.
 
+**[Project page](https://institut-du-numerique-responsable.github.io/CO2_RAPL/en/)**: short introduction and frequently asked questions.
+
 It measures **the CPU, not the whole server**. Read the [limitations](#limitations) before you use its figures.
 
 ## Quick start

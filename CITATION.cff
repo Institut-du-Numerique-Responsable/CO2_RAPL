@@ -3,8 +3,8 @@
 cff-version: 1.2.0
 message: "Si vous utilisez ce travail, merci de le citer comme ci-dessous."
 type: software
-title: "CO2_RAPL — Estimation de l'empreinte carbone d'un serveur Linux via RAPL"
-abstract: "Script RAPL pour estimer l'empreinte carbone et la consommation d'un serveur Linux / RAPL-based carbon footprint estimation for Linux servers"
+title: "CO2_RAPL — Mesure de la puissance et du CO2e des processeurs sous Linux avec RAPL"
+abstract: "Script Bash qui lit les compteurs d'énergie RAPL des processeurs Intel et AMD sous Linux et affiche leur puissance et leurs émissions de CO2e / Bash script that reads the RAPL energy counters of Intel and AMD CPUs on Linux and shows their power and CO2e emissions"
 authors:
   - name: "Institut du Numérique Responsable"
     alias: "INR"
@@ -14,7 +14,7 @@ authors:
     alias: "gridboy"
     affiliation: "Institut du Numérique Responsable"
 repository-code: "https://github.com/Institut-du-Numerique-Responsable/CO2_RAPL"
-url: "https://institutnr.org"
+url: "https://institut-du-numerique-responsable.github.io/CO2_RAPL/"
 license: CC0-1.0
 date-released: 2026-02-19
 keywords:

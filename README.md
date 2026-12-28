@@ -11,6 +11,8 @@
 
 Ce script Bash affiche en continu la puissance électrique du processeur d'une machine Linux et les émissions de CO2 équivalent (CO2e) associées. Il lit les compteurs d'énergie RAPL intégrés au processeur : aucun wattmètre, aucun agent à installer.
 
+**[Page du projet](https://institut-du-numerique-responsable.github.io/CO2_RAPL/)** : présentation courte et questions fréquentes.
+
 Il mesure **le processeur, pas le serveur entier**. Lisez les [limites](#limites) avant d'utiliser ses chiffres.
 
 ## Démarrage rapide
